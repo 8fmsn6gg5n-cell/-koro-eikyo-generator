@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1565c0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="コロ影響構文">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+
+<title>😀 コロ影響構文ジェネレーター</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    background:#eef5ff;
+    color:#222;
+    padding:20px;
+}
+
+.container{
+    max-width:700px;
+    margin:auto;
+}
+
+h1{
+    text-align:center;
+    color:#1565c0;
+    margin-bottom:25px;
+    font-size:30px;
+}
+
+.card{
+    background:#fff;
+    border-radius:14px;
+    padding:20px;
+    box-shadow:0 4px 15px rgba(0,0,0,.1);
+}
+
+label{
+    display:block;
+    margin-top:16px;
+    margin-bottom:6px;
+    font-weight:bold;
+}
+
+input{
+    width:100%;
+    padding:12px;
+    border:1px solid #b5c9f0;
+    border-radius:8px;
+    font-size:16px;
+}
+
+input:focus{
+    outline:none;
+    border-color:#1565c0;
+}
+
+button{
+    width:100%;
+    padding:14px;
+    border:none;
+    border-radius:10px;
+    font-size:17px;
+    cursor:pointer;
+    margin-top:15px;
+}
+
+.generate{
+    background:#1565c0;
+    color:white;
+}
+
+.copy{
+    background:#43a047;
+    color:white;
+}
+
+.reset{
+    background:#ef5350;
+    color:white;
+}
+
+textarea{
+    width:100%;
+    margin-top:18px;
+    min-height:220px;
+    padding:14px;
+    border-radius:10px;
+    font-size:16px;
+    resize:vertical;
+}
+
+small{
+    color:#666;
+}
+
+footer{
+    text-align:center;
+    margin-top:20px;
+    color:#666;
+    font-size:13px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>😀 コロ影響構文ジェネレーター</h1>
+
+<div class="card">
+
+<label>航空会社</label>
+<input
+id="airline"
+type="text"
+placeholder="ANA"
+maxlength="30">
+
+<small>カタカナのみ</small>
+
+<label>便名</label>
+<input
+id="flight"
+type="text"
+placeholder="123">
+
+<label>出発地</label>
+<input
+id="departure"
+type="text"
+placeholder="羽田">
+
+<small>漢字・カタカナのみ</small>
+
+<label>出発時刻</label>
+<input
+id="time"
+type="text"
+placeholder="１２：３０">
+
+<small>全角コロン（：）必須</small>
+
+<label>座席番号</label>
+<input
+id="seat"
+type="text"
+placeholder="21A">
+
+<small>数字＋アルファベット1文字</small>
+
+<button class="generate" onclick="generateText()">
+生成
+</button>
+
+<button class="copy" onclick="copyText()">
+コピー
+</button>
+
+<button class="reset" onclick="resetForm()">
+リセット
+</button>
+
+<textarea
+id="result"
+readonly
+placeholder="ここに生成されます"></textarea>
+
+</div>
+
+<footer>
+PWA対応 / 入力内容自動保存
+</footer>
+
+</div>
+
+<script>
+
+const ids=[
+'airline',
+'flight',
+'departure',
+'time',
+'seat'
+];
+
+ids.forEach(id=>{
+
+const el=document.getElementById(id);
+
+el.value=localStorage.getItem(id)||"";
+
+el.addEventListener("input",()=>{
+
+localStorage.setItem(id,el.value);
+
+});
+
+});
+
+function validate(){
+
+const airline=document.getElementById("airline").value.trim();
+const departure=document.getElementById("departure").value.trim();
+const time=document.getElementById("time").value.trim();
+const seat=document.getElementById("seat").value.trim();
+
+if(!/^[ァ-ヶー　]+$/.test(airline)){
+alert("航空会社はカタカナのみです");
+return false;
+}
+
+if(!/^[一-龯ぁ-んァ-ヶー]+$/.test(departure)){
+alert("出発地は漢字・カタカナで入力してください");
+return false;
+}
+
+if(!/^\d{1,2}：\d{2}$/.test(time)){
+alert("出発時刻は全角コロン（：）で入力してください");
+return false;
+}
+
+if(!/^\d+[A-Z]$/.test(seat)){
+alert("座席番号は数字＋アルファベット大文字1文字です");
+return false;
+}
+
+return true;
+
+}
+
+function generateText(){
+
+if(!validate()) return;
+
+const airline=document.getElementById("airline").value.trim();
+const flight=document.getElementById("flight").value.trim();
+const departure=document.getElementById("departure").value.trim();
+const time=document.getElementById("time").value.trim();
+const seat=document.getElementById("seat").value.trim();
+
+const text=
+`${airline}${flight}便
+${departure}発 ${time}
+
+座席 ${seat}
+
+コロの影響で遅延しております。`;
+
+document.getElementById("result").value=text;
+
+}
+
+function copyText(){
+
+const result=document.getElementById("result");
+
+if(result.value===""){
+alert("先に生成してください。");
+return;
+}
+
+result.select();
+result.setSelectionRange(0,99999);
+
+navigator.clipboard.writeText(result.value);
+
+alert("コピーしました。");
+
+}
+
+function resetForm(){
+
+if(!confirm("入力内容をリセットしますか？")) return;
+
+document.getElementById("airline").value="";
+document.getElementById("flight").value="";
+document.getElementById("departure").value="";
+document.getElementById("time").value="";
+document.getElementById("seat").value="";
+document.getElementById("result").value="";
+
+[
+"airline",
+"flight",
+"departure",
+"time",
+"seat"
+].forEach(key=>localStorage.removeItem(key));
+
+}
+
+if("serviceWorker" in navigator){
+
+window.addEventListener("load",()=>{
+
+navigator.serviceWorker.register("service-worker.js");
+
+});
+
+}
+
+</script>
+
+</body>
+</html>
